@@ -1,0 +1,161 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // 3. Validation Blueprint for OperativeProfile (Anti-Update-Gap & Strict Schema)
+    function isValidOperativeProfile(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'callsign',
+          'skinTone',
+          'faceArchetype',
+          'hairStyle',
+          'hairColor',
+          'upperStyle',
+          'upperColor',
+          'lowerStyle',
+          'lowerColor',
+          'footwearStyle',
+          'bracelets',
+          'rings',
+          'necklace',
+          'eyewear',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'callsign',
+          'skinTone',
+          'faceArchetype',
+          'hairStyle',
+          'hairColor',
+          'upperStyle',
+          'upperColor',
+          'lowerStyle',
+          'lowerColor',
+          'footwearStyle',
+          'bracelets',
+          'rings',
+          'necklace',
+          'eyewear',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.callsign is string
+        && data.callsign.size() >= 3
+        && data.callsign.size() <= 16
+        && data.callsign.matches('^[a-zA-Z0-9 _\\-]+$')
+        && data.skinTone is string
+        && data.skinTone.size() <= 32
+        && data.skinTone in ['porcelain', 'warm-sand', 'golden-tan', 'caramel', 'rich-umber', 'deep-espresso']
+        && data.faceArchetype is string
+        && data.faceArchetype.size() <= 32
+        && data.faceArchetype in ['atl-star', '90s-legend', 'trap-king', 'west-lyricist']
+        && data.hairStyle is string
+        && data.hairStyle.size() <= 32
+        && data.hairStyle in ['freeform-twists', 'atlanta-dreads', 'high-top-fade', 'cornrows', 'buzzcut', 'bald']
+        && data.hairColor is string
+        && data.hairColor.size() <= 32
+        && data.hairColor in ['jet-black', 'warm-brown', 'auburn', 'honey-blonde', 'frosted-tips', 'platinum']
+        && data.upperStyle is string
+        && data.upperStyle.size() <= 32
+        && data.upperStyle in ['atlanta-hoodie', 'oversized-puffer', 'vintage-bomber', 'track-jacket', 'graphic-tee']
+        && data.upperColor is string
+        && data.upperColor.size() <= 32
+        && data.upperColor in ['faded-navy', 'heather-gray', 'crimson', 'forest-green', 'obsidian-black']
+        && data.lowerStyle is string
+        && data.lowerStyle.size() <= 32
+        && data.lowerStyle in ['baggy-jeans', 'cargo-pants', 'stacked-joggers']
+        && data.lowerColor is string
+        && data.lowerColor.size() <= 32
+        && data.lowerColor in ['light-wash', 'faded-indigo', 'olive-drab', 'vintage-black']
+        && data.footwearStyle is string
+        && data.footwearStyle.size() <= 32
+        && data.footwearStyle in ['combat-boots', 'retro-high-tops', 'chunky-runners']
+        && data.bracelets is string
+        && data.bracelets.size() <= 32
+        && data.bracelets in ['none', 'left', 'both', 'watch-and-ice']
+        && data.rings is string
+        && data.rings.size() <= 32
+        && data.rings in ['none', 'accent', 'iced-out']
+        && data.necklace is string
+        && data.necklace.size() <= 32
+        && data.necklace in ['none', 'iced-choker', 'double-iced', 'gold-cuban']
+        && data.eyewear is string
+        && data.eyewear.size() <= 32
+        && data.eyewear in ['none', 'tinted-rimless', 'dark-shades']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Operative Profiles Collection
+    match /operativeProfiles/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidOperativeProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidOperativeProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'callsign',
+          'skinTone',
+          'faceArchetype',
+          'hairStyle',
+          'hairColor',
+          'upperStyle',
+          'upperColor',
+          'lowerStyle',
+          'lowerColor',
+          'footwearStyle',
+          'bracelets',
+          'rings',
+          'necklace',
+          'eyewear',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+  }
+}

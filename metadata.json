@@ -1,0 +1,8 @@
+{
+  "name": "Sunlit Range",
+  "description": "Stage 1 procedural 3D shooting range courtyard with cozy golden-hour lighting, zero-GC Three.js architecture, and smooth first-person movement and aim mechanics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

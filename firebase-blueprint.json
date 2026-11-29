@@ -1,0 +1,153 @@
+{
+  "entities": {
+    "OperativeProfile": {
+      "title": "OperativeProfile",
+      "description": "Cloud-saved operative profile storing callsign and modular 3D character customization for Sunlit Range.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callsign": {
+          "type": "string",
+          "description": "Sanitized operative callsign (3-16 characters).",
+          "minLength": 3,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9 _\\-]+$"
+        },
+        "skinTone": {
+          "type": "string",
+          "description": "Operative skin tone preset ID.",
+          "enum": ["porcelain", "warm-sand", "golden-tan", "caramel", "rich-umber", "deep-espresso"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "faceArchetype": {
+          "type": "string",
+          "description": "Facial sculpt archetype ID.",
+          "enum": ["atl-star", "90s-legend", "trap-king", "west-lyricist"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "hairStyle": {
+          "type": "string",
+          "description": "Hair style preset ID.",
+          "enum": ["freeform-twists", "atlanta-dreads", "high-top-fade", "cornrows", "buzzcut", "bald"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "hairColor": {
+          "type": "string",
+          "description": "Hair color preset ID.",
+          "enum": ["jet-black", "warm-brown", "auburn", "honey-blonde", "frosted-tips", "platinum"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "upperStyle": {
+          "type": "string",
+          "description": "Upper streetwear top style ID.",
+          "enum": ["atlanta-hoodie", "oversized-puffer", "vintage-bomber", "track-jacket", "graphic-tee"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "upperColor": {
+          "type": "string",
+          "description": "Upper streetwear colorway ID.",
+          "enum": ["faded-navy", "heather-gray", "crimson", "forest-green", "obsidian-black"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "lowerStyle": {
+          "type": "string",
+          "description": "Lower pants style ID.",
+          "enum": ["baggy-jeans", "cargo-pants", "stacked-joggers"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "lowerColor": {
+          "type": "string",
+          "description": "Lower pants colorway ID.",
+          "enum": ["light-wash", "faded-indigo", "olive-drab", "vintage-black"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "footwearStyle": {
+          "type": "string",
+          "description": "Footwear preset ID.",
+          "enum": ["combat-boots", "retro-high-tops", "chunky-runners"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "bracelets": {
+          "type": "string",
+          "description": "Wrist jewelry preset ID.",
+          "enum": ["none", "left", "both", "watch-and-ice"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "rings": {
+          "type": "string",
+          "description": "Rings jewelry preset ID.",
+          "enum": ["none", "accent", "iced-out"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "necklace": {
+          "type": "string",
+          "description": "Necklace jewelry preset ID.",
+          "enum": ["none", "iced-choker", "double-iced", "gold-cuban"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "eyewear": {
+          "type": "string",
+          "description": "Eyewear preset ID.",
+          "enum": ["none", "tinted-rimless", "dark-shades"],
+          "minLength": 3,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "callsign",
+        "skinTone",
+        "faceArchetype",
+        "hairStyle",
+        "hairColor",
+        "upperStyle",
+        "upperColor",
+        "lowerStyle",
+        "lowerColor",
+        "footwearStyle",
+        "bracelets",
+        "rings",
+        "necklace",
+        "eyewear",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/operativeProfiles/{userId}": {
+      "schema": {
+        "$ref": "OperativeProfile"
+      },
+      "description": "Private per-user operative profile document indexed by Firebase Auth UID."
+    }
+  }
+}
